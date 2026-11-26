@@ -1,14 +1,13 @@
 # Units of Measure Reference
 
-Canonical list of valid `unit_of_measure_id` values from the API. When code
-writes `purchase_unit_of_measure_id` or `unit_of_measure_id` on a cost item,
+Canonical list of valid `unit_of_measure_id` values in Bolster. When a tool call
+sets `purchase_unit_of_measure_id` or `unit_of_measure_id` on a cost item,
 the value MUST be a valid id from this list — otherwise the UI shows
 "By the [not found]" and the package-format widget collapses.
 
 ## Convertible measures (have a measureType + conversion table)
 
-These appear as keys in `c.conversionTables` and can convert between each
-other. They are valid for `unit_of_measure_id` but should NEVER be used as
+Bolster converts between these units automatically. They are valid for `unit_of_measure_id` but should NEVER be used as
 a `purchase_unit_of_measure_id` when they collide with the entity's own
 dimensional uom — substitute a count-style discrete uom (e.g. `box`).
 

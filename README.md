@@ -38,3 +38,22 @@ Claude on the web, desktop and mobile can connect to the same server as a connec
 - Privacy policy: https://www.bolsterbuilt.com/privacy-policy/
 - Documentation: https://www.bolsterbuilt.com/docs
 - Help: https://www.bolsterbuilt.com/learn/connect-bolster-to-claude-and-chatgpt/
+
+## Building the upload ZIPs
+
+The directories take a ZIP upload. Run this from the repository root; it writes
+`dist/bolster-claude.zip` (the Claude plugin) and `dist/bolster-openai.zip` (OpenAI's
+layout: `plugin.json` and `mcp.json` at the root, `skills/` and `assets/` beside them).
+Neither carries a key: the MCP server signs each user in with OAuth. It is kept here
+rather than as a script because the plugin directory accepts no script files.
+
+```bash
+rm -rf dist && mkdir -p dist/openai/assets
+zip -qr dist/bolster-claude.zip .claude-plugin .mcp.json skills README.md LICENSE -x '.DS_Store'
+cp openai/plugin.json openai/mcp.json LICENSE dist/openai/
+cp -R skills dist/openai/skills
+cp .claude-plugin/icon.png dist/openai/assets/icon.png
+cp .claude-plugin/icon.png dist/openai/assets/logo.png
+(cd dist/openai && zip -qr ../bolster-openai.zip . -x '.DS_Store')
+rm -rf dist/openai
+```
