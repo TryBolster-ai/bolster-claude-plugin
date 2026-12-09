@@ -6,6 +6,14 @@ its MCP server is declared in `plugin/.claude-plugin/plugin.json`, not a `.mcp.j
 This root holds what is not part of the Claude plugin: the marketplace listing for
 `/plugin marketplace add` and OpenAI's package in `openai/`.
 
+The directory listing reads the `directory` branch, which is `plugin/` alone at its
+root (the listing's path is fixed to the repository root). After changing `plugin/`
+on `main`, refresh that branch:
+
+```bash
+git subtree split --prefix=plugin -b directory && git push origin directory
+```
+
 See [`plugin/README.md`](plugin/README.md) for what the plugin does.
 
 ## Building the upload ZIPs
