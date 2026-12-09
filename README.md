@@ -49,8 +49,8 @@ rather than as a script because the plugin directory accepts no script files.
 
 ```bash
 rm -rf dist && mkdir -p dist/openai/assets
-zip -qr dist/bolster-claude.zip .claude-plugin .mcp.json skills README.md LICENSE -x '.DS_Store'
-cp openai/plugin.json openai/mcp.json LICENSE dist/openai/
+zip -qr dist/bolster-claude.zip .claude-plugin .mcp.json skills README.md LICENSE.txt -x '.DS_Store'
+cp openai/plugin.json openai/mcp.json LICENSE.txt dist/openai/
 cp -R skills dist/openai/skills
 cp .claude-plugin/icon.png dist/openai/assets/icon.png
 cp .claude-plugin/icon.png dist/openai/assets/logo.png
