@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "bolster",
-      "source": "./",
+      "source": "./plugin",
       "description": "Bolster's MCP server and skills for estimating, job costing, bills and scheduling."
     }
   ],

@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "bolster": {
-      "type": "http",
-      "url": "https://mcp.bolsterbuilt.com/mcp"
-    }
-  }
-}
