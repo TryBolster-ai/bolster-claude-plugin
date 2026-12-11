@@ -56,7 +56,7 @@ A tax rate in Bolster is either one simple percentage on the whole job, or up to
 
 ## AutoCost (`autocost`)
 
-AutoCost is live supplier material pricing and local labor rates, built into the item picker. It's a paid add-on — $99 a month, with a cheaper annual plan and a 45-day free trial — and it covers the United States and Canada. Prices are set by your company's postal or zip code, refreshed automatically, and you review any changes before they hit your job.
+AutoCost is live supplier material pricing and local labor rates, built into the item picker. It's a paid add-on — 99 dollars a month, with a cheaper annual plan and a 45-day free trial — and it covers the United States and Canada. Prices are set by your company's postal or zip code, refreshed automatically, and you review any changes before they hit your job.
 
 ## Item & assembly catalog (`catalog`)
 

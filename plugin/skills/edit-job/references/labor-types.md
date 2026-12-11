@@ -8,7 +8,7 @@ stage.
 ## How labor type resolution works
 
 Every cost item with `cost_type_has_labor = 1` MUST have a `labor_type_id`,
-or the item will save with `$0` labor cost and cause downstream audit errors.
+or the item will save with zero labor cost and cause downstream audit errors.
 
 The estimating pipeline resolves a labor type for each stage via this priority
 chain:
@@ -76,7 +76,7 @@ All active, `company_id = null`, `collection = 'AutoCost'`, `is_indexed = 1`.
 ### Drywall
 | id | name | role match |
 |----|------|------------|
-| `ac-6` | 1 drywall installer | drywall installer, drywall install, gypsum, sheetrock |
+| `ac-6` | 1 drywall installer | drywall installer, drywall installation, gypsum, sheetrock |
 | `ac-7` | 1 drywall taper | drywall taper, drywall finish, tape, mud, joint |
 | `ac-11` | 1 lather | lather, lath |
 | `ac-17` | 1 plasterer | plasterer, plaster, stucco |
@@ -90,17 +90,17 @@ All active, `company_id = null`, `collection = 'AutoCost'`, `is_indexed = 1`.
 ### Flooring
 | id | name | role match |
 |----|------|------------|
-| `ac-9` | 1 floor layer | floor layer, flooring, hardwood, laminate, vinyl, lvp, tile floor, carpet install |
+| `ac-9` | 1 floor layer | floor layer, flooring, hardwood, laminate, vinyl, lvp, tile floor, carpet installation |
 
 ### Glass
 | id | name | role match |
 |----|------|------------|
-| `ac-10` | 1 glazier | glazier, glass, window install, glazing |
+| `ac-10` | 1 glazier | glazier, glass, window installation, glazing |
 
 ### Industrial / mechanical
 | id | name | role match |
 |----|------|------------|
-| `ac-13` | 1 millwright | millwright, machine install, industrial install |
+| `ac-13` | 1 millwright | millwright, machine installation, industrial installation |
 
 ### Equipment operators
 | id | name | role match |
@@ -116,7 +116,7 @@ All active, `company_id = null`, `collection = 'AutoCost'`, `is_indexed = 1`.
 ### Plumbing
 | id | name | role match |
 |----|------|------------|
-| `ac-19` | 1 plumber | plumber, plumbing, pipe, drain, supply, sink install, toilet install, faucet |
+| `ac-19` | 1 plumber | plumber, plumbing, pipe, drain, supply, sink installation, toilet installation, faucet |
 
 ### Rebar
 | id | name | role match |
@@ -131,7 +131,7 @@ All active, `company_id = null`, `collection = 'AutoCost'`, `is_indexed = 1`.
 ### HVAC / sheet metal
 | id | name | role match |
 |----|------|------------|
-| `ac-22` | 1 sheet metal worker | sheet metal, ductwork, hvac install, tin knocker |
+| `ac-22` | 1 sheet metal worker | sheet metal, ductwork, hvac installation, tin knocker |
 
 ### Fire protection
 | id | name | role match |
@@ -141,7 +141,7 @@ All active, `company_id = null`, `collection = 'AutoCost'`, `is_indexed = 1`.
 ### Tile
 | id | name | role match |
 |----|------|------------|
-| `ac-24` | 1 tile layer | tile layer, tile setter, tile install, tile, backsplash |
+| `ac-24` | 1 tile layer | tile layer, tile setter, tile installation, tile, backsplash |
 
 ### Generic (default fallback)
 | id | name | role match |

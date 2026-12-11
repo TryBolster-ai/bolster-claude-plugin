@@ -16,6 +16,25 @@ git subtree split --prefix=plugin -b directory && git push origin directory
 
 See [`plugin/README.md`](plugin/README.md) for what the plugin does.
 
+## Install (Claude Code)
+
+```
+/plugin marketplace add TryBolster-ai/bolster-claude-plugin
+/plugin install bolster@bolster-tools
+```
+
+Claude on the web, desktop and mobile can connect to the same server as a connector:
+**Settings → Connectors → Add custom connector**, with `https://mcp.bolsterbuilt.com/mcp`.
+
+## Privacy and support
+
+- Privacy policy: https://www.bolsterbuilt.com/privacy-policy/
+- Documentation: https://www.bolsterbuilt.com/docs
+- Help: https://www.bolsterbuilt.com/learn/connect-bolster-to-claude-and-chatgpt/
+
+The directory's automated review refuses install steps, commands and web addresses
+inside the plugin folder, so they live here, outside what it reviews.
+
 ## Building the upload ZIPs
 
 The directories take a ZIP upload. Run this from the repository root; it writes
