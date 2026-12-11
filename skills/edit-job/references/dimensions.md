@@ -341,7 +341,7 @@ These are the original built-in dimensions.
 | utrench | Utility trench length | length | — |
 | retainl | Retaining wall length | length | Wall block, caps, drainage |
 | retainh | Retaining wall height | length | — |
-| siltl | Silt fence length | length | Silt fence run (temporary sediment barrier) and its install labor. Not fenl, not fp |
+| siltl | Silt fence length | length | Silt fence run (temporary sediment barrier) and its installation labor. Not fenl, not fp |
 | treeprot | Protected tree count | count | Trees ringed by a tree protection barricade (~50 LF barrier fence, 8 T-posts each) |
 
 ## Hardscaping

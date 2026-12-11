@@ -34,7 +34,7 @@ Use the Bolster MCP `search` tool, then `fetch` (or `get_job`) for the full reco
 
 | Ask | Call |
 | --- | --- |
-| Pending jobs over $20k, biggest first | `search` `quote`, filters `{"quote_status":"p","quote_price_gross":">=20000"}`, order `[["quote_price_gross","desc"]]` |
+| Pending jobs over 20,000, biggest first | `search` `quote`, filters `{"quote_status":"p","quote_price_gross":">=20000"}`, order `[["quote_price_gross","desc"]]` |
 | Invoices due this month and not paid | `search` `invoice`, filters `{"invoice_status":"o","invoice_time_due":">=<month start>&&<<next month start>"}` |
 | Customers named Garcia | `search` `client`, query `Garcia` (or filters `{"user_lname":"LIKEgarcia"}`) |
 | Catalog items for decking | `search` `cost_type`, query `deck` |
