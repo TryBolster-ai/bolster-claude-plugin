@@ -2,7 +2,7 @@
 
 Quick reference for Bolster system-default `ac-*` labor types. These are used
 by the estimating pipeline as the **absolute last-resort fallback** when no
-AI setting, stage default, or company-custom labor type matches a given
+AI preference, stage default, or company-custom labor type matches a given
 stage.
 
 ## How labor type resolution works
@@ -34,7 +34,7 @@ chain:
 ## Why rates are NOT stored in the reference
 
 Rates are `labor_type_is_indexed: 1` — they get location-scaled per-company
-via the `mod` when AutoCost fetches the labor type by id. Storing them in
+via the location multiplier when AutoCost fetches the labor type by id. Storing them in
 code would be wrong for every company except the one the data was pulled
 from. Only stable identifiers (`labor_type_id`, `name`, `roles`) are kept in
 the reference.
