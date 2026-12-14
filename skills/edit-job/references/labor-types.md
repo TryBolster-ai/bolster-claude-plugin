@@ -13,8 +13,8 @@ or the item will save with zero labor cost and cause downstream audit errors.
 The estimating pipeline resolves a labor type for each stage via this priority
 chain:
 
-1. **User preference** — `settings.estimating.laborRates[stageId]` from AI
-   Estimating Settings.
+1. **User preference** — the company's labor rate override for the stage in AI
+   Estimating preferences.
 2. **Stage's own `labor_type_id`** — if the stage record has a default labor
    type linked.
 3. **Company-custom labor type matching the stage's `trade_type_id`** — any
@@ -34,14 +34,13 @@ chain:
 ## Why rates are NOT stored in the reference
 
 Rates are `labor_type_is_indexed: 1` — they get location-scaled per-company
-via the `mod` when `AutoCost.fetchLaborType({ id })` runs. Storing them in
+via the `mod` when AutoCost fetches the labor type by id. Storing them in
 code would be wrong for every company except the one the data was pulled
 from. Only stable identifiers (`labor_type_id`, `name`, `roles`) are kept in
 the reference.
 
 When the pipeline selects a fallback id from the reference, it immediately
-calls `AutoCost.fetchLaborType({ id, useCache: true })` which fetches the
-labor type with correctly-scaled rates.
+fetches that labor type from AutoCost (cached) with correctly-scaled rates.
 
 ## Absolute fallback
 
