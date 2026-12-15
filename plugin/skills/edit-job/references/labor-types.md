@@ -1,172 +1,121 @@
 # Labor types reference
 
-Quick reference for Bolster system-default `ac-*` labor types. These are used
-by the estimating pipeline as the **absolute last-resort fallback** when no
-AI preference, stage default, or company-custom labor type matches a given
-stage.
+For any labor line, first look up the company's own labor types with `search` (`entityType: "labor_type"`). When using `build_job`, providing `unit_cost` inside the `labor` object works without a `labor_type_id`.
 
-## How labor type resolution works
-
-Every cost item with `cost_type_has_labor = 1` MUST have a `labor_type_id`,
-or the item will save with zero labor cost and cause downstream audit errors.
-
-The estimating pipeline resolves a labor type for each stage via this priority
-chain:
-
-1. **User preference** — the company's labor rate override for the stage in AI
-   Estimating preferences.
-2. **Stage's own `labor_type_id`** — if the stage record has a default labor
-   type linked.
-3. **Company-custom labor type matching the stage's `trade_type_id`** — any
-   custom labor type belonging to the current company whose `trade_type_ids`
-   includes the stage's trade.
-4. **LLM inference** — if the prompt callback is provided, the LLM picks the
-   best match from the available labor types.
-5. **Company general labor type** — the company's own "General" labor type
-   (name contains "general" or `labor_type_is_default = 1`).
-6. **System general fallback** — the first of Bolster's system-default labor
-   types that matches the trade.
-7. **Role-based fallback** — the item's name is matched against the roles
-   each system labor type covers (e.g. "electrical" → `ac-8` "1 electrician").
-8. **Absolute fallback** — `DEFAULT_FALLBACK_LABOR_TYPE_ID` = `ac-3`
-   "1 laborer". If nothing else fits, every labor item gets this.
-
-## Why rates are NOT stored in the reference
-
-Rates are `labor_type_is_indexed: 1` — they get location-scaled per-company
-via the location multiplier when AutoCost fetches the labor type by id. Storing them in
-code would be wrong for every company except the one the data was pulled
-from. Only stable identifiers (`labor_type_id`, `name`, `roles`) are kept in
-the reference.
-
-When the pipeline selects a fallback id from the reference, it immediately
-fetches that labor type from AutoCost (cached) with correctly-scaled rates.
-
-## Absolute fallback
-
-| Field | Value |
-|-------|-------|
-| `DEFAULT_FALLBACK_LABOR_TYPE_ID` | `ac-3` |
-| Name | 1 laborer |
-| When used | No other tier matched — every labor item gets this if nothing else fits |
+When a system-default trade rate is needed (location-scaled automatically by Bolster when saved), use one of the standard `ac-*` identifiers below. If no specific trade matches, use `ac-3` (general laborer).
 
 ## Single-trade labor types (`ac-1` … `ac-25`)
 
-All active, `company_id = null`, `collection = 'AutoCost'`, `is_indexed = 1`.
-
-### Masonry & stone
-| id | name | role match |
-|----|------|------------|
-| `ac-1` | 1 bricklayer | bricklayer, mason, brickmason, masonry |
-| `ac-2` | 1 bricklayer's helper | bricklayer helper, mason helper, masonry helper |
-| `ac-12` | 1 marble setter | marble setter, marble, stone setter, stonemason, stone |
-| `ac-14` | 1 mosiac & terrazzo worker | mosaic, mosiac, terrazzo |
+### Brickwork & stonework
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-1` | 1 bricklayer | bricklaying, brickwork, blockwork |
+| `ac-2` | 1 bricklayer's helper | brickwork helper, stonework helper |
+| `ac-12` | 1 marble worker | marble work, natural stone work |
+| `ac-14` | 1 mosaic & terrazzo worker | mosaic, terrazzo |
 
 ### Carpentry & framing
-| id | name | role match |
-|----|------|------------|
-| `ac-4` | 1 carpenter | carpenter, carpentry, framer, framing, deck, wood, trim, finish carpentry |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-4` | 1 carpenter | carpentry, framing, deck, wood, trim, finish carpentry |
 
 ### Concrete
-| id | name | role match |
-|----|------|------------|
-| `ac-5` | 1 cement mason | cement mason, concrete finisher, concrete, slab, footing, foundation |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-5` | 1 concrete finisher | concrete finishing, slab, footing, foundation |
 
-### Drywall
-| id | name | role match |
-|----|------|------------|
-| `ac-6` | 1 drywall installer | drywall installer, drywall installation, gypsum, sheetrock |
-| `ac-7` | 1 drywall taper | drywall taper, drywall finish, tape, mud, joint |
-| `ac-11` | 1 lather | lather, lath |
-| `ac-17` | 1 plasterer | plasterer, plaster, stucco |
-| `ac-18` | 1 plasterer helper | plasterer helper, plaster helper |
+### Drywall & plaster
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-6` | 1 drywall hanger | drywall hanging, gypsum board, sheetrock |
+| `ac-7` | 1 drywall taper | drywall finishing, tape, mud, joint work |
+| `ac-11` | 1 lather | lathing, lath |
+| `ac-17` | 1 plasterer | plastering, stucco |
+| `ac-18` | 1 plasterer helper | plaster helper |
 
 ### Electrical
-| id | name | role match |
-|----|------|------------|
-| `ac-8` | 1 electrician | electrician, electrical, wiring, outlet, switch, lighting, panel, circuit |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-8` | 1 electrician | electrical, wiring, outlet, switch, lighting, panel, circuit |
 
 ### Flooring
-| id | name | role match |
-|----|------|------------|
-| `ac-9` | 1 floor layer | floor layer, flooring, hardwood, laminate, vinyl, lvp, tile floor, carpet installation |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-9` | 1 floor layer | flooring, hardwood, laminate, vinyl, lvp, tile floor, carpet laying |
 
 ### Glass
-| id | name | role match |
-|----|------|------------|
-| `ac-10` | 1 glazier | glazier, glass, window installation, glazing |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-10` | 1 glazier | glass, glazing, window fitting |
 
-### Industrial / mechanical
-| id | name | role match |
-|----|------|------------|
-| `ac-13` | 1 millwright | millwright, machine installation, industrial installation |
+### Industrial & mechanical
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-13` | 1 millwright | machinery fitting, industrial mechanical work |
 
 ### Equipment operators
-| id | name | role match |
-|----|------|------------|
-| `ac-15` | 1 operating engineer | operating engineer, equipment operator, excavator, bobcat, skid steer, backhoe |
-| `ac-25` | 1 truck driver | truck driver, trucking, haul, dump |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-15` | 1 operating engineer | equipment operation, excavation, skid steer, backhoe |
+| `ac-25` | 1 truck driver | trucking, hauling, debris removal |
 
 ### Paint
-| id | name | role match |
-|----|------|------------|
-| `ac-16` | 1 painter | painter, paint, staining, stain |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-16` | 1 painter | painting, staining, coating |
 
 ### Plumbing
-| id | name | role match |
-|----|------|------------|
-| `ac-19` | 1 plumber | plumber, plumbing, pipe, drain, supply, sink installation, toilet installation, faucet |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-19` | 1 plumber | plumbing, supply lines, drains, sinks, toilets, faucets |
 
-### Rebar
-| id | name | role match |
-|----|------|------------|
-| `ac-20` | 1 reinforcing iron worker | reinforcing iron worker, rebar, ironwork, reinforcement |
+### Reinforcing steel
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-20` | 1 reinforcing iron worker | reinforcing steel, ironwork, structural reinforcement |
 
 ### Roofing
-| id | name | role match |
-|----|------|------------|
-| `ac-21` | 1 roofer | roofer, roofing, shingle, underlayment, flashing, gutter |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-21` | 1 roofer | roofing, shingles, underlayment, flashing, gutters |
 
-### HVAC / sheet metal
-| id | name | role match |
-|----|------|------------|
-| `ac-22` | 1 sheet metal worker | sheet metal, ductwork, hvac installation, tin knocker |
+### HVAC & sheet metal
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-22` | 1 sheet metal worker | sheet metal, ductwork, HVAC fitting |
 
 ### Fire protection
-| id | name | role match |
-|----|------|------------|
-| `ac-23` | 1 sprinkler fitter | sprinkler fitter, sprinkler, fire protection |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-23` | 1 sprinkler fitter | fire sprinklers, fire protection |
 
 ### Tile
-| id | name | role match |
-|----|------|------------|
-| `ac-24` | 1 tile layer | tile layer, tile setter, tile installation, tile, backsplash |
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-24` | 1 tile layer | tile laying, tile work, backsplash |
 
-### Generic (default fallback)
-| id | name | role match |
-|----|------|------------|
-| `ac-3` | 1 laborer | laborer, labourer, general labor, general labour, helper, handyman, demo, demolition, removal, disposal, cleanup, prep |
+### General labor (default fallback)
+| id | trade | typical work |
+| --- | --- | --- |
+| `ac-3` | 1 laborer | general labor, helper, handyman, demolition, removal, cleanup, prep |
 
 ## Crew combinations (`ac-26` … `ac-39`)
 
-Multi-trade crew labor types — useful when a task realistically needs a mixed
-crew rather than a single trade. Role matcher checks these AFTER single
-trades, so a search for "carpenter" picks `ac-4` first but "framing crew"
-picks `ac-26`.
+Use when a task requires a multi-person crew rather than a single trade.
 
-| id | name | role match |
-|----|------|------------|
-| `ac-26` | 1 laborer, 1 carpenter | carpenter crew, framing crew, carpentry crew |
-| `ac-27` | 1 laborer, 2 carpenters | large framing crew, large carpentry crew |
-| `ac-28` | 2 laborers, 1 carpenter | carpenter plus helpers |
-| `ac-29` | 1 laborer, 1 operating engineer, 1 reinforcing iron worker | concrete reinforcement crew, rebar crew |
-| `ac-30` | 1 laborer, 1 carpenter, 1 cement mason, 1 operating engineer, 1 reinforcing iron worker | full concrete crew, foundation crew, slab crew |
-| `ac-31` | 1 laborer, 1 cement mason | concrete crew, cement crew, slab labor |
-| `ac-32` | 1 laborer, 1 truck driver | haul crew, disposal crew, dump crew |
-| `ac-33` | 1 laborer, 1 operating engineer | excavation crew, grading crew, site prep crew |
-| `ac-34` | 1 bricklayer, 1 bricklayer's helper | masonry crew, brick crew |
-| `ac-35` | 1 drywall installer, 1 drywall taper | drywall crew |
-| `ac-36` | 1 laborer, 1 plumber | plumbing crew, rough-in crew |
-| `ac-37` | 1 painter, 1 laborer | paint crew, painting crew |
+| id | crew | typical work |
+| --- | --- | --- |
+| `ac-26` | 1 laborer, 1 carpenter | carpenter crew, framing crew |
+| `ac-27` | 1 laborer, 2 carpenters | large framing crew |
+| `ac-28` | 2 laborers, 1 carpenter | carpenter with helpers |
+| `ac-29` | 1 laborer, 1 operating engineer, 1 reinforcing iron worker | concrete reinforcement crew |
+| `ac-30` | 1 laborer, 1 carpenter, 1 concrete finisher, 1 operating engineer, 1 reinforcing iron worker | full concrete and foundation crew |
+| `ac-31` | 1 laborer, 1 concrete finisher | concrete and slab crew |
+| `ac-32` | 1 laborer, 1 truck driver | haul and disposal crew |
+| `ac-33` | 1 laborer, 1 operating engineer | excavation, grading, site prep crew |
+| `ac-34` | 1 bricklayer, 1 bricklayer's helper | brickwork crew |
+| `ac-35` | 1 drywall hanger, 1 drywall taper | drywall crew |
+| `ac-36` | 1 laborer, 1 plumber | plumbing rough-in crew |
+| `ac-37` | 1 painter, 1 laborer | painting crew |
 | `ac-38` | 1 roofer, 1 laborer | roofing crew |
-| `ac-39` | 1 tile layer, 1 laborer | tile crew, backsplash crew |
+| `ac-39` | 1 tile layer, 1 laborer | tile and backsplash crew |

@@ -15,7 +15,7 @@
 - cost_item: a Active, h Hidden — archive: markAs 'Deleted' (h)
 - cost_type: a Active, h Hidden, i Inactive, y Draft, @ Shared library item — archive: markAs 'Inactive' (i)
 - file: p Pending, v Archived, h Hidden — archive: markAs 'Archived' (v)
-- invoice: o Outstanding, e Paid, h Hidden, p Pending, $ Payment processing, x Cancelled — archive: markAs 'Cancelled' (x)
+- invoice: o Outstanding, e Paid, h Hidden, p Pending, dollar-sign code (Payment processing), x Cancelled — archive: markAs 'Cancelled' (x)
 - item: p Pending, d Declined, f In Progress, x Cancelled, q Seen, r Approved, c Completed
 - labor_type: a Active, h Hidden — archive: markAs 'Deleted' (h)
 - notification: n Not Seen, q Seen

@@ -3,13 +3,13 @@
 Canonical list of valid `unit_of_measure_id` values in Bolster. When a tool call
 sets `purchase_unit_of_measure_id` or `unit_of_measure_id` on a cost item,
 the value MUST be a valid id from this list — otherwise the UI shows
-"By the [not found]" and the package-format widget collapses.
+"By the [not found]" and the container-format display collapses.
 
 ## Convertible measures (have a measureType + conversion table)
 
 Bolster converts between these units automatically. They are valid for `unit_of_measure_id` but should NEVER be used as
 a `purchase_unit_of_measure_id` when they collide with the entity's own
-dimensional uom — substitute a count-style discrete uom (e.g. `box`).
+dimensional unit — substitute a count-style discrete unit (such as `box`).
 
 | id | name | measureType | metric |
 |---|---|---|---|
@@ -42,7 +42,7 @@ dimensional uom — substitute a count-style discrete uom (e.g. `box`).
 
 These are the units allowed for purchase units. Use any of these when the
 dimensional `unit_of_measure_id` is a convertible measure (ft/ft²/ft³/m/...)
-and you need a discrete package uom for coverage rendering.
+and a discrete container unit is needed for coverage rendering.
 
 | id | name | abbr | linkable |
 |---|---|---|---|
@@ -61,7 +61,6 @@ and you need a discrete package uom for coverage rendering.
 | `gram` | Gram | g | no |
 | `halfpallet` | Half pallet | hplt | no |
 | `load` | Load | load | no |
-| `package` | Package | pkg | no |
 | `pail` | Pail | pail | no |
 | `pair` | Pair | pair | no |
 | `pallet` | Pallet | plt | no |
@@ -78,16 +77,14 @@ and you need a discrete package uom for coverage rendering.
 
 ## Common mistakes — invalid ids that look valid
 
-These strings are **NOT** valid `unit_of_measure_id` values. The
-dimensionalizer LLM sometimes returns them; downstream code MUST map
-them to a real id from the list above (typically `box` or `package`).
+These strings are **NOT** valid `unit_of_measure_id` values and must be mapped
+to a real id from the list above (typically `box` or `bundle`).
 
 | Invalid string | Map to |
 |---|---|
-| `case` | `box` (no `case` uom exists) |
+| `case` | `box` (no `case` unit exists) |
 | `kit` | `set` |
 | `tray` | `box` |
-| `pack` | `package` |
 | `each` | `count` (`each` is the abbr; the id is `count`) |
 | `lf`, `lft`, `linear ft` | `ft` |
 | `sf`, `sqft`, `square feet` | `ft2` |
@@ -95,13 +92,13 @@ them to a real id from the list above (typically `box` or `package`).
 ## Defaults for `purchase_unit_of_measure_id`
 
 When the dimensional `unit_of_measure_id` is convertible (anything in the
-first table above) and a discrete package uom is needed for coverage:
+first table above) and a discrete container unit is needed for coverage:
 
 - Tile, sheets, lumber → `box` (default)
 - Mortar, grout, sealant, paint → `bag` or `bucket` or `gallon`
-- Hardware (screws, nails) → `box` or `package`
+- Hardware (screws, nails) → `box` or `bundle`
 - Fabric, sheeting → `roll`
 - Aggregate → `pallet` or `bag`
 
-When in doubt, use `box`. It's always a valid linkable uom and renders
-correctly in the package-format widget.
+When in doubt, use `box`. It is always a valid linkable unit and renders
+correctly in the purchase-format display.
