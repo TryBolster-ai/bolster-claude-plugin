@@ -78,7 +78,7 @@ These are the original built-in dimensions.
 | sbl | Structural beam length | length | Fallback for beam length |
 | holddn | Hold-down count | count | Hold-down hardware |
 | plates | Plate count | count | Top/bottom plates |
-| rebar | Rebar quantity | length | Rebar in shell/foundation |
+| steel_bar | Reinforcing steel quantity | length | Reinforcing steel in shell/foundation |
 | header | Header total length | length | Header stock lumber |
 | raft | Rafter/truss count | count | Trusses, collar ties, hurricane ties |
 | stud | Stud count | count | Wall studs |
@@ -130,8 +130,8 @@ These are the original built-in dimensions.
 | rfa | Roof flat area | area | Horizontal projection with overhangs (plan, overhead photo, footprint). Feeds ra; no roofing line measures by it |
 | ra | Roof area (sloped surface) | area | Every roofing area line (shingles, underlayment, tear-off, labor). On roofing assemblies: `rfa*sqrt(1+(rp/12)*(rp/12))`; a stated or measured surface overrides it |
 | rl | Roof length | length | Roof run length |
-| rp | Roof pitch | count | Rise per 12, 1–12 (6 for 6/12); photo slopes (rise/12) seed it. The built-in list above names rp Roof perimeter — roofing uses it as the pitch. Shingle installation labor adds 22% per inch of rise above 6/12 |
-| complexity | Complexity | count | Labor multiplier, 1 = standard (0.85 simple, 1.15 moderate, 1.3 complex, 1.5 very complex, 1.75 extreme), judged from planes, valleys, dormers, penetrations, mixed pitches, height and access (never the pitch alone — that is rp). Shingle installation labor: `ra*(1+0.22*max(rp-6,0))*complexity`. Default 1 on the shingle package |
+| rp | Roof pitch | count | Rise per 12, 1–12 (6 for 6/12); photo slopes (rise/12) seed it. The built-in list above names rp Roof perimeter — roofing uses it as the pitch. Shingle fitting labor adds 22% per inch of rise above 6/12 |
+| complexity | Complexity | count | Labor multiplier, 1 = standard (0.85 simple, 1.15 moderate, 1.3 complex, 1.5 very complex, 1.75 extreme), judged from planes, valleys, dormers, penetrations, mixed pitches, height and access (never the pitch alone — that is rp). Shingle fitting labor: `ra*(1+0.22*max(rp-6,0))*complexity`. Default 1 on the shingle bundle |
 | rridge | Ridge length | length | Ridge cap, ridge vent |
 | rhip | Hip length | length | Hip cap shingles |
 | rvalley | Valley length | length | Valley flashing |
@@ -197,7 +197,7 @@ These are the original built-in dimensions.
 
 | Abbr | Name | Type | Notes |
 |------|------|------|-------|
-| cbl | Cabinet length | length | Wall/upper cabinets, installation labor |
+| cbl | Cabinet length | length | Wall/upper cabinets, fitting labor |
 | bcbl | Base cabinet length | length | Base cabinets — not iwp |
 | upcbl | Upper cabinet length | length | Upper cabinets |
 | lowcab | Lower cabinet length | length | Lower cabinets |
@@ -249,8 +249,8 @@ These are the original built-in dimensions.
 | lit | Light/fixture count | count | Recessed lights, fixtures |
 | wire | Wire run length | length | Romex/NM cable |
 | epanel | Electrical panel count | count | Breaker panels |
-| circuits | Branch circuit count | count | One breaker and one termination per circuit. Declared by the panel upgrade package; not in the company dimension list |
-| servlen | Service entrance cable length | length | Weatherhead through the meter to the panel. Declared by the panel upgrade package; not in the company dimension list |
+| circuits | Branch circuit count | count | One breaker and one termination per circuit. Declared by the panel upgrade bundle; not in the company dimension list |
+| servlen | Service entrance cable length | length | Weatherhead through the meter to the panel. Declared by the panel upgrade bundle; not in the company dimension list |
 | cfan | Ceiling fan count | count | — |
 | nopl | Number of pot lights | count | Not a circuit count |
 | nope | Number of pendant lights | count | Not a circuit count |
@@ -276,7 +276,7 @@ These are the original built-in dimensions.
 | sump | Sump pump count | count | — |
 | bfprev | Backflow preventer count | count | — |
 | gasoff | Gas shutoff count | count | — |
-| pipe | Pipe length | length | — |
+| run_pipe | Plumbing line length | length | — |
 | fhv | Floor heating valve count | count | — |
 
 ## HVAC
@@ -341,7 +341,7 @@ These are the original built-in dimensions.
 | utrench | Utility trench length | length | — |
 | retainl | Retaining wall length | length | Wall block, caps, drainage |
 | retainh | Retaining wall height | length | — |
-| siltl | Silt fence length | length | Silt fence run (temporary sediment barrier) and its installation labor. Not fenl, not fp |
+| siltl | Silt fence length | length | Silt fence run (temporary sediment barrier) and its fitting labor. Not fenl, not fp |
 | treeprot | Protected tree count | count | Trees ringed by a tree protection barricade (~50 LF barrier fence, 8 T-posts each) |
 
 ## Hardscaping
@@ -364,7 +364,7 @@ These are the original built-in dimensions.
 | swlength | Sidewalk length | length | — |
 | swwidth | Sidewalk width | length | — |
 
-**rebar**: REMOVED. Rebar length is not an input — it's derived from slab area: `=slaba*2` for a 12″ OC grid (two orthogonal runs per ft²).
+**reinforcing steel**: REMOVED. Reinforcing steel length is not an input — it's derived from slab area: `=slaba*2` for a 12″ OC grid (two orthogonal runs per ft²).
 
 ## Pool
 

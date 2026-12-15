@@ -13,4 +13,4 @@ COMPUTED on a line — never set these; the audit overwrites them: cost_matrix_l
 An assembly (a room, a section) — inputs: assembly_name, assembly_is_optional, assembly_is_included, oDimensions (the measurements its lines' formulas use). Its prices and totals are computed from its lines.
 The job (type quote) — its totals, taxes and profit are computed. Change margin through the lines' markup, never by writing totals.
 
-Hierarchy: each entity has refId, type, parentRefId; a parent lists its children in aoChildren. New refIds use the type's prefix (as_…, co_…); use job.cloneSubtree to copy.
+Hierarchy: each entity has refId, type, parentRefId; a parent lists its children in aoChildren. New refIds use the type's prefix (as_…, co_…); use the cloneSubtree helper to copy.

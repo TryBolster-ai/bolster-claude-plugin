@@ -1,11 +1,35 @@
 ---
 name: "estimate-job"
-description: "Build a priced Bolster estimate with Bolster's AI estimator from a description of the work, site photos, plans or drawings, or an existing quote or itemised document to recreate. Use whenever the user asks to quote, estimate, price or create a job for some work (a deck, a reroof, a pool, a kitchen), for one customer or several."
+description: "Build a priced Bolster estimate either directly and deterministically with build_job (0 AI credits — sections, catalog or custom items, materials and labor costs, dimensions, optional items, upgrades, color selections, paint color pickers, and customer questions) or with Bolster's AI estimator (start_estimate) from a description, site photos, plans or drawings, or an existing quote document."
 ---
 
 Use the Bolster MCP tools.
 
-Asking for a quote IS asking for an AI estimate. Don't create a blank job first, and don't ask before spending credits: the user already asked.
+Choose the estimating path that fits what the user asked for:
+
+## Path 1: Direct deterministic build (`build_job`, 0 AI credits)
+
+Use `build_job` whenever the user wants **you** to decide the sections, line items, quantities, pricing, upgrades, optional items, or color selections directly — or gives you an explicit list or spec to turn into a quote without using Bolster AI credits.
+
+1. If a customer was named and no id is known, find their `client_id` with `search` (`entityType: "client"`).
+2. Optionally search the company catalog (`search` on `cost_type` and `assembly`) to reuse matching catalog items by `cost_type_id` or `assembly_id`. Use inline custom `type: "assembly"` sections and `type: "cost_item"` lines for anything not in the catalog.
+3. Call `build_job` with the complete structured estimate tree:
+   - Pass `job_name` (and optional `customer_id`, `address`, `city`, `state`, `zip`) to create a new job, or `quote_id` to add to or replace an existing job (`replace_existing: true` previews first when lines exist).
+   - Declare measurements in `dimensions` (such as `{ code: "fa", equation: 240, unit: "ft2" }`) and tie item quantities to them via `qty_equation`.
+   - Price custom lines with `materials` + `labor` + `markup_percent`, or `unit_cost` + `markup_percent`, or exact `unit_price` / `total_price`.
+   - Attach interactive proposal choices directly on items or assemblies:
+     - **Optional items**: `is_optional: true` with `is_included: false` (unchecked add-on) or `is_included: true` (included-but-removable), plus optional `option_group_name`.
+     - **Upgrades and add-ons (`addons`)**: catalog options (`cost_type_id` / `assembly_id`) or custom inline upgrades (`name`, `addon_type: "replace" | "add"`, and pricing).
+     - **Color, finish, and style selectors (`variations`)**: `variation_types` with `display` (`swatches`, `round_swatches`, `buttons`, `dropdown`), choice swatches (`name`, `hex`, `price_adjustment`), and `selected` defaults.
+     - **Paint color picker (`paint_color`)**: `{ enabled: true, required: true, prompt: "Select a wall paint color" }` with optional `selected_color`.
+     - **Customer write-in question (`customer_question`)**: `{ enabled: true, required: false, prompt: "Preferred hardware finish or notes?" }`.
+     - **Customer-adjustable quantity (`allow_customer_quantity`)**: `{ enabled: true, min: 1, max: 20, step: 1 }`.
+4. Pass `dry_run: true` to preview audited cost, price, tax, and total without saving when helpful, then save with `dry_run: false`.
+5. Summarize the saved job (`quote_id`, sections, totals, and every customer-selectable option).
+
+## Path 2: Bolster AI estimator (`start_estimate`, uses AI credits)
+
+Use `start_estimate` when the user wants Bolster's AI to scope and price described work, site photos, blueprints or plans, or an existing quote document automatically. Do not create a blank job first, and do not ask before spending credits when the user already asked for an AI estimate.
 
 1. **Start right away** with `start_estimate`, one per job, all at once when there are several. Pick `mode` by what the user gave you:
 
@@ -16,11 +40,11 @@ Asking for a quote IS asking for an AI estimate. Don't create a blank job first,
    | Floor plans, drawings, blueprints | `plans` | the drawings |
    | An existing quote, estimate, bid or itemised spreadsheet, PDF or document to recreate | `import` | that document |
 
-   Import rebuilds the document as the job and saves reusable assemblies to the catalog; its objective is optional extra instructions. The objective is the user's own words for the work (sizes, materials, address, anything they said). Missing details don't block it: the estimator assumes typical sizes and states them. Put a street address or city in the objective: it becomes the job address and its prices are local. Give `customerId` (from `search` on `client`) and `jobName` when you know them; `quoteId` only to estimate into a job that already exists: with `replaceExisting: true` to re-estimate or redo it (its old lines are replaced), without it to add new scope to what's there.
-2. If the user mentions photos, plans or a document already in Bolster, find their file ids with `search` on `file` and pass them in `fileIds`; a file they hand you goes up with `upload_file` first. Photos and plans together: start with `plans` (the drawings set the sizes).
-3. **While it runs,** ask in one short message for what would sharpen it, only what matters for that work: a deck's size, height and material; a roof's address (for its measurements) and material; a pool's size, shape and finish. Then check `estimate_status` about every 30 seconds; say when a step changes, not on every check. It usually takes a few minutes.
-4. **When it is ready,** read the job with `get_job` and summarize: the total, the main groups and their prices, the options the customer can choose, and the assumptions it made. Point out anything that looks wrong (a zero price, a quantity far off the description).
-5. **With the user's answers,** change the job (the `edit-job` skill) rather than starting over, unless the work itself changed.
-6. **If a run failed,** say why from its error in plain words. If the error says to start again, start again once with the same objective; never run two on the same job at once.
+   Put a street address or city in the objective so prices are local. Pass `customerId` and `jobName` when known; pass `quoteId` only to estimate into an existing job (with `replaceExisting: true` to redo it).
+2. Find existing Bolster files with `search` on `file`, or upload new ones with `upload_file` first.
+3. **While it runs,** ask in one short message for details that sharpen the estimate (sizes, materials, finish, address). Check `estimate_status` about every 30 seconds; report when the step changes.
+4. **When ready,** call `get_job` and summarize totals, sections, customer options, and assumptions.
+5. **For follow-up edits,** use the `edit-job` skill rather than starting over.
+6. **If a run failed,** explain the error in plain words.
 
-Nothing is sent to the customer. Changes after the draft go through the `edit-job` skill, with the user's say-so. For what a good estimate holds (scope, selectors, sizing), the same rules Bolton's estimator follows are in the `edit-job` skill's `references/estimating-best-practices.md`.
+Nothing is sent to the customer automatically. For estimating best practices (structure, selectors, sizing), see `references/estimating-best-practices.md` in the `edit-job` skill.
