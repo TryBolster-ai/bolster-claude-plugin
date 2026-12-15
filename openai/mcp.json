@@ -8,6 +8,8 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "authorizationUrl": "https://mcp.bolsterbuilt.com/authorize",
+            "tokenUrl": "https://mcp.bolsterbuilt.com/token",
             "client": { "mode": "dcr" }
           }
         }
