@@ -10,6 +10,7 @@
             "type": "oauth",
             "authorizationUrl": "https://mcp.bolsterbuilt.com/authorize",
             "tokenUrl": "https://mcp.bolsterbuilt.com/token",
+            "registrationUrl": "https://mcp.bolsterbuilt.com/register",
             "client": { "mode": "dcr" }
           }
         }
