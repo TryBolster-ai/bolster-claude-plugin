@@ -11,14 +11,8 @@
             "authorizationUrl": "https://mcp.bolsterbuilt.com/authorize",
             "tokenUrl": "https://mcp.bolsterbuilt.com/token",
             "registrationUrl": "https://mcp.bolsterbuilt.com/register",
-            "revocationUrl": "https://mcp.bolsterbuilt.com/revoke",
             "resource": "https://mcp.bolsterbuilt.com/mcp",
-            "authorizationServerBase": "https://mcp.bolsterbuilt.com",
             "baseScopes": [],
-            "scopesSupported": ["read", "write"],
-            "tokenEndpointAuthMethodsSupported": ["none"],
-            "authorizationResponseIssParameterSupported": true,
-            "oidcEnabled": false,
             "client": { "mode": "dcr" }
           }
         }
