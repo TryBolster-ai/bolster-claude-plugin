@@ -59,7 +59,7 @@ For anything else about how a feature behaves, `search_docs` / `read_docs_page` 
 ## Rules from Bolster
 
 - **Dimensions and formulas:** quantities link to dimensions by code (`fa` floor area, `iwp` interior wall perimeter). Units convert automatically: never multiply by 12 to go from feet to inches in a formula. Codes: [references/dimensions.md](references/dimensions.md).
-- **Labor:** look up company labor types with `search` (`labor_type`), pass `unit_cost` inside `labor` in `build_job`, or use a fallback trade id from [references/labor-types.md](references/labor-types.md). Units: [references/units.md](references/units.md).
+- **Labor:** look up company or default labor types with `search` (`entityType: "labor_type"`), or pass `unit_cost` inside `labor` in `build_job`. Units: [references/units.md](references/units.md).
 - **Building or extending an estimate** (new scope, selectors, options): follow [references/estimating-best-practices.md](references/estimating-best-practices.md). Use `build_job` for deterministic direct builds (0 AI credits) or the `estimate-job` skill's `start_estimate` for AI-scoped estimates.
 - **Statuses** are codes, and "archive" means the status that takes a record out of sight: [references/statuses.md](references/statuses.md). Change them only with `set_status`.
 - **Finding records:** the filter syntax and how `search` takes it: [references/filtering.md](references/filtering.md) (and the `find-records` skill).
