@@ -7,8 +7,12 @@ This root holds what is not part of the Claude plugin: the marketplace listing f
 `/plugin marketplace add` and OpenAI's package in `openai/`.
 
 The directory listing reads the `directory` branch, which is `plugin/` alone at its
-root (the listing's path is fixed to the repository root). After changing `plugin/`
-on `main`, refresh that branch:
+root (the listing's path is fixed to the repository root). Pushing changes under
+`plugin/**` or `openai/**` to `main` automatically runs
+`.github/workflows/release-plugin.yml` to verify versions/file types, sync `plugin/`
+to `directory` (only when `plugin/` changed), and build/attach `bolster-claude.zip`
+and `bolster-openai.zip` to the matching `v<version>` GitHub Release. To refresh
+`directory` manually:
 
 ```bash
 git subtree split --prefix=plugin -b directory && git push origin directory

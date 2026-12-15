@@ -1,0 +1,105 @@
+name: Build and sync plugin
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'plugin/**'
+      - 'openai/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-plugin
+  cancel-in-progress: false
+
+jobs:
+  build-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (full history for subtree split)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify plugin manifests and directory policy
+        run: |
+          set -euo pipefail
+          CLAUDE_VER=$(node -p "JSON.parse(require('fs').readFileSync('plugin/.claude-plugin/plugin.json', 'utf8')).version")
+          OPENAI_VER=$(node -p "JSON.parse(require('fs').readFileSync('openai/plugin.json', 'utf8')).version")
+          echo "CLAUDE_VER=$CLAUDE_VER" >> "$GITHUB_ENV"
+          echo "Claude plugin version: $CLAUDE_VER"
+          echo "OpenAI plugin version: $OPENAI_VER"
+          if [ "$CLAUDE_VER" != "$OPENAI_VER" ]; then
+            echo "::error::Version mismatch between plugin/.claude-plugin/plugin.json ($CLAUDE_VER) and openai/plugin.json ($OPENAI_VER)"
+            exit 1
+          fi
+
+          # Ensure plugin/ only contains directory-accepted file types and no .mcp.json
+          if [ -e plugin/.mcp.json ]; then
+            echo "::error::plugin/.mcp.json must not exist (MCP server must be declared in plugin/.claude-plugin/plugin.json)"
+            exit 1
+          fi
+          BAD_FILES=$(find plugin -type f ! -name '*.md' ! -name '*.json' ! -name '*.txt' ! -name '*.png')
+          if [ -n "$BAD_FILES" ]; then
+            echo "::error::Unsupported file types in plugin/:"
+            echo "$BAD_FILES"
+            exit 1
+          fi
+
+      - name: Sync plugin/ to directory branch (only if changed)
+        run: |
+          set -euo pipefail
+          SPLIT_SHA=$(git subtree split --prefix=plugin HEAD)
+          SPLIT_TREE=$(git rev-parse "${SPLIT_SHA}^{tree}")
+
+          git fetch origin directory || true
+          REMOTE_TREE=""
+          if git rev-parse --verify origin/directory >/dev/null 2>&1; then
+            REMOTE_TREE=$(git rev-parse "origin/directory^{tree}")
+          fi
+
+          if [ "$SPLIT_TREE" = "$REMOTE_TREE" ]; then
+            echo "directory branch tree already matches plugin/ ($SPLIT_TREE); skipping push."
+          else
+            echo "Updating directory branch from $REMOTE_TREE to $SPLIT_TREE ($SPLIT_SHA)"
+            git push origin "${SPLIT_SHA}:refs/heads/directory" --force
+          fi
+
+      - name: Build Claude and OpenAI upload ZIPs
+        run: |
+          set -euo pipefail
+          rm -rf dist && mkdir -p dist/openai/assets
+          (cd plugin && zip -qr ../dist/bolster-claude.zip .claude-plugin skills README.md LICENSE.txt -x '.DS_Store')
+          cp openai/plugin.json openai/mcp.json plugin/LICENSE.txt dist/openai/
+          cp -R plugin/skills dist/openai/skills
+          cp plugin/.claude-plugin/icon.png dist/openai/assets/icon.png
+          cp plugin/.claude-plugin/icon.png dist/openai/assets/logo.png
+          (cd dist/openai && zip -qr ../bolster-openai.zip . -x '.DS_Store')
+          rm -rf dist/openai
+          ls -lh dist/
+
+      - name: Upload ZIP artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bolster-plugin-v${{ env.CLAUDE_VER }}
+          path: |
+            dist/bolster-claude.zip
+            dist/bolster-openai.zip
+          retention-days: 90
+
+      - name: Create or update GitHub Release with upload ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v${CLAUDE_VER}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/bolster-claude.zip dist/bolster-openai.zip --clobber
+          else
+            gh release create "$TAG" dist/bolster-claude.zip dist/bolster-openai.zip \
+              --title "Bolster Plugin ${TAG}" \
+              --notes "Automated plugin build for Claude (\`bolster-claude.zip\`, synced to \`directory\` branch) and OpenAI (\`bolster-openai.zip\`)."
+          fi
